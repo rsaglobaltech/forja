@@ -43,12 +43,26 @@ describe("--tests e2e-web", () => {
     expect(pw).toContain('name: "bdd", testDir: bddTestDir');
     expect(file("apps/web/e2e/steps/steps.ts")).toContain("createBdd()");
     expect(file(".gitignore")).toContain(".features-gen/");
+    // Specgate's evidence pages: a screenshot, a video and a trace of every scenario (specgate doctor asks for them).
+    expect(pw).toContain('use: { baseURL, screenshot: "on", video: "on", trace: "on" }');
+  });
+
+  it("with Specgate on a Java backend, the web app's API calls are recorded for the evidence", async () => {
+    const config = parseForjaConfig({ ...withE2e(defaultJavaConfig("shop", "spring")), auth: "none", extras: ["specgate"] });
+    const api = (await files(config))("apps/web/lib/api.ts");
+    expect(api).toContain("process.env.SPECGATE_HTTP_LOG");
+    expect(api).toContain('record(init.method ?? "GET", path, res.status, started);');
+    const plain = parseForjaConfig({ ...withE2e(defaultJavaConfig("shop", "spring")), auth: "none", extras: [] });
+    const without = (await files(plain))("apps/web/lib/api.ts");
+    expect(without).not.toContain("SPECGATE_HTTP_LOG");
+    expect(without).not.toContain("node:fs");
   });
 
   it("without Specgate, no BDD", async () => {
     const file = await files(withE2e(defaultConfig("acme")));
     expect(JSON.parse(file("apps/web/package.json")).devDependencies["playwright-bdd"]).toBeUndefined();
     expect(file("apps/web/e2e/steps/steps.ts")).toBeUndefined();
+    expect(file("apps/web/playwright.config.ts")).toContain('use: { baseURL, trace: "retain-on-failure" }');
   });
 
   it("node without auth: the smoke test only", async () => {

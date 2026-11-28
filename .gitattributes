@@ -1,0 +1,5 @@
+# Templates render the same project on every platform: LF, whatever the checkout.
+* text=auto eol=lf
+# Windows batch files keep the line endings cmd.exe expects.
+*.cmd text eol=crlf
+*.bat text eol=crlf
