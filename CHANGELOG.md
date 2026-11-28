@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.1.2] — 2026-11-28
+
+### Fixed
+
+- A Java web project's `.gitignore` keeps Playwright's runs out of git: `test-results/`, `playwright-report/`, `.features-gen/`.
+
 ## [1.1.1] — 2026-11-28
 
 ### Changed
