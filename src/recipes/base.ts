@@ -96,4 +96,8 @@ target/
 *.iml
 .vscode/
 .quarkus/
+# Playwright's runs, and playwright-bdd's generated tests (BDD)
+test-results/
+playwright-report/
+.features-gen/
 `;

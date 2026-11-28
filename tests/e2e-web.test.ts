@@ -56,6 +56,9 @@ describe("--tests e2e-web", () => {
     const without = (await files(plain))("apps/web/lib/api.ts");
     expect(without).not.toContain("SPECGATE_HTTP_LOG");
     expect(without).not.toContain("node:fs");
+    // What Playwright writes stays out of git, as on a Node project.
+    const ignored = (await files(config))(".gitignore");
+    for (const dir of ["test-results/", "playwright-report/", ".features-gen/"]) expect(ignored).toContain(dir);
   });
 
   it("without Specgate, no BDD", async () => {
