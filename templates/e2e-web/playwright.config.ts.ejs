@@ -44,7 +44,12 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+<% if (bdd) { -%>
+  // Specgate's evidence: each scenario's screenshot, video and trace, before and after its code.
+  use: { baseURL, screenshot: "on", video: "on", trace: "on" },
+<% } else { -%>
   use: { baseURL, trace: "retain-on-failure" },
+<% } -%>
 <% if (bdd) { -%>
   projects: [
     { name: "e2e", testDir: "./e2e", testIgnore: "steps/**", use: { ...devices["Desktop Chrome"] } },

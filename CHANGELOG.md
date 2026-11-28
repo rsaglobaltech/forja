@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Generated projects depend on Specgate 1.7.0. With `--extras specgate`, Playwright keeps a screenshot, video and trace of every scenario, and the web app records its API calls in `SPECGATE_HTTP_LOG`, for Specgate's evidence pages.
+
 ## [1.1.0] — 2026-11-25
 
 ### Added
