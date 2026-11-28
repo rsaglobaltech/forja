@@ -1,4 +1,7 @@
 import "server-only";
+<% if (config.extras.includes("specgate")) { -%>
+import { appendFileSync } from "node:fs";
+<% } -%>
 import type { Task } from "<%= config.scope %>/shared";
 <% if (config.auth === "oauth2") { -%>
 import { accessToken } from "./access-token";
@@ -17,6 +20,24 @@ export class ApiError extends Error {
   }
 }
 
+<% if (config.extras.includes("specgate")) { -%>
+/**
+ * Each call to the API, recorded where Specgate asks while it runs the
+ * scenarios (SPECGATE_HTTP_LOG): a server action's calls never reach the
+ * browser, so the evidence checks its diagrams against this record.
+ */
+function record(verb: string, path: string, status: number, started: number) {
+  const log = process.env.SPECGATE_HTTP_LOG;
+  if (!log) return;
+  try {
+    const line = { at: started, method: verb, path, status, ms: Date.now() - started };
+    appendFileSync(log, JSON.stringify(line) + "\n");
+  } catch {
+    // the record is evidence, never a reason for a call to fail
+  }
+}
+
+<% } -%>
 /** Server-only API client<% if (config.auth === "oauth2") { %>: adds the user's access token (which never reaches the browser)<% } %>. */
 async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
@@ -27,7 +48,13 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   if (!token) throw new ApiError(401, "unauthorized", "No session");
   headers.set("Authorization", `Bearer ${token}`);
 <% } -%>
+<% if (config.extras.includes("specgate")) { -%>
+  const started = Date.now();
+<% } -%>
   const res = await fetch(`${API_URL}${path}`, { ...init, headers, cache: "no-store" });
+<% if (config.extras.includes("specgate")) { -%>
+  record(init.method ?? "GET", path, res.status, started);
+<% } -%>
   if (!res.ok) {
     const problem = await res.json().catch(() => ({}));
     throw new ApiError(res.status, problem.code ?? "unexpected", problem.detail ?? res.statusText);

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-11-28
+
+### Changed
+
+- Generated projects depend on Specgate 1.7.0. With `--extras specgate`, Playwright keeps a screenshot, video and trace of every scenario, and the web app records its API calls in `SPECGATE_HTTP_LOG`, for Specgate's evidence pages.
+
+### Fixed
+
+- Templates are LF on every checkout: a project generated from a Windows clone is the same as one from Linux, `mvnw` included.
+
 ## [1.1.0] — 2026-11-25
 
 ### Added
