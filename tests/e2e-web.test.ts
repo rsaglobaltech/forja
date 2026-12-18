@@ -61,6 +61,14 @@ describe("--tests e2e-web", () => {
     for (const dir of ["test-results/", "playwright-report/", ".features-gen/"]) expect(ignored).toContain(dir);
   });
 
+  it("ESLint skips what the browser tests write, as git does", async () => {
+    const file = await files(parseForjaConfig({ ...withE2e(defaultConfig("acme")), extras: ["lint", "specgate"] }));
+    for (const dir of [".features-gen", "test-results", "playwright-report"]) {
+      expect(file(".gitignore")).toContain(`${dir}/`);
+      expect(file("eslint.config.mjs")).toContain(`"**/${dir}/**"`);
+    }
+  });
+
   it("without Specgate, no BDD", async () => {
     const file = await files(withE2e(defaultConfig("acme")));
     expect(JSON.parse(file("apps/web/package.json")).devDependencies["playwright-bdd"]).toBeUndefined();

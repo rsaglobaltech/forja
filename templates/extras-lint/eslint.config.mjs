@@ -29,13 +29,17 @@ export default tseslint.config(
   },
   {
     // next-env.d.ts and expo-env.d.ts are generated (Next/Expo write them
-    // with triple-slash references) — not worth linting.
+    // with triple-slash references) — not worth linting. Nor is what Playwright
+    // and playwright-bdd write when the tests run.
     ignores: [
       "**/dist/**",
       "**/target/**",
       "**/build/**",
       "**/.next/**",
       "**/.expo/**",
+      "**/.features-gen/**",
+      "**/test-results/**",
+      "**/playwright-report/**",
       "**/node_modules/**",
       "**/next-env.d.ts",
       "**/expo-env.d.ts",
