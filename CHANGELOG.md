@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- `npm run lint` passes after the browser tests run: ESLint ignores `.features-gen/`, `test-results/` and `playwright-report/`, as git already did.
+
 ## [1.1.2] — 2026-11-28
 
 ### Fixed
